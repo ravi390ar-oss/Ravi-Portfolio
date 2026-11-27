@@ -1,4 +1,9 @@
+import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Code2, BarChart3, BrainCircuit, Rocket } from 'lucide-react'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const highlights = [
   {
@@ -32,8 +37,60 @@ const infoItems = [
 ]
 
 export default function About() {
+  const sectionRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
+
+    const ctx = gsap.context(() => {
+      // Clip-path curtain reveal for About image
+      gsap.fromTo(
+        '.about-image-wrapper',
+        { clipPath: 'inset(100% 0 0 0)' },
+        {
+          clipPath: 'inset(0% 0 0 0)',
+          duration: 1.1,
+          ease: 'power4.inOut',
+          scrollTrigger: {
+            trigger: '.about-image-side',
+            start: 'top 78%',
+            once: true,
+          },
+        }
+      )
+
+      // Parallax on About image while scrolling
+      gsap.to('.about-image-side', {
+        y: 40,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      })
+
+      // Highlight cards stagger
+      ScrollTrigger.batch('.about-highlight-card', {
+        start: 'top 88%',
+        once: true,
+        onEnter: (batch) => {
+          gsap.fromTo(
+            batch,
+            { y: 28, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: 'power3.out' }
+          )
+        },
+      })
+    }, sectionRef)
+
+    return () => ctx.revert()
+  }, [])
+
   return (
-    <section id="about" className="about-section" aria-label="About Ravi A.">
+    <section ref={sectionRef} id="about" className="about-section" aria-label="About Ravi A.">
       <div style={{ maxWidth: '1300px', margin: '0 auto' }}>
         <div className="reveal">
           <div className="section-label">About Me</div>
@@ -67,7 +124,7 @@ export default function About() {
 
             <div className="about-highlights reveal" style={{ transitionDelay: '0.15s' }}>
               {highlights.map(({ Icon, title, desc }, i) => (
-                <div key={i} className="about-highlight-card">
+                <div key={i} className="about-highlight-card" style={{ opacity: 0 }}>
                   <div className="about-highlight-icon" aria-hidden="true">
                     <Icon size={22} color="var(--accent-gold)" strokeWidth={1.75} />
                   </div>

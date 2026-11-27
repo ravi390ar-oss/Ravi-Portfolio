@@ -12,7 +12,7 @@ export default function Hero() {
   const primaryBtnRef = useMagnetic<HTMLAnchorElement>(0.25)
   const secondaryBtnRef = useMagnetic<HTMLAnchorElement>(0.25)
 
-  // GSAP entrance + scroll parallax
+  // GSAP entrance + scroll parallax + animated counters
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const ctx = gsap.context(() => {
@@ -49,6 +49,63 @@ export default function Hero() {
         )
         .to('.hero-stats', { opacity: 1, y: 0, duration: 0.4 }, '-=0.25')
         .to('.hero-scroll-indicator', { opacity: 1, duration: 0.4 }, '-=0.25')
+
+      // Animated stat counters — scroll-triggered
+      const cgpaEl = document.querySelector('.stat-cgpa') as HTMLElement | null
+      const recordsEl = document.querySelector('.stat-records') as HTMLElement | null
+      const daysEl = document.querySelector('.stat-days') as HTMLElement | null
+
+      if (cgpaEl) {
+        ScrollTrigger.create({
+          trigger: '.hero-stats',
+          start: 'top 90%',
+          once: true,
+          onEnter: () => {
+            gsap.to({ val: 0 }, {
+              val: 8.15,
+              duration: 1.4,
+              ease: 'power2.out',
+              onUpdate: function () {
+                cgpaEl.textContent = (this.targets()[0] as { val: number }).val.toFixed(2)
+              },
+            })
+          },
+        })
+      }
+      if (recordsEl) {
+        ScrollTrigger.create({
+          trigger: '.hero-stats',
+          start: 'top 90%',
+          once: true,
+          onEnter: () => {
+            gsap.to({ val: 0 }, {
+              val: 100,
+              duration: 1.4,
+              ease: 'power2.out',
+              onUpdate: function () {
+                recordsEl.textContent = Math.round((this.targets()[0] as { val: number }).val) + 'K'
+              },
+            })
+          },
+        })
+      }
+      if (daysEl) {
+        ScrollTrigger.create({
+          trigger: '.hero-stats',
+          start: 'top 90%',
+          once: true,
+          onEnter: () => {
+            gsap.to({ val: 0 }, {
+              val: 30,
+              duration: 1.2,
+              ease: 'power2.out',
+              onUpdate: function () {
+                daysEl.textContent = Math.round((this.targets()[0] as { val: number }).val).toString()
+              },
+            })
+          },
+        })
+      }
 
       // ScrollTrigger parallax for background typography and image
       gsap.to('.hero-bg-text', {
@@ -169,7 +226,7 @@ export default function Hero() {
 
         <h1 className="hero-name film-title">
           <span className="hero-name-line">
-            <span className="hero-name-inner">RAVI</span>
+            <span className="hero-name-inner">RAVI&nbsp;</span>
           </span>
           <span className="hero-name-line">
             <span className="hero-name-inner" style={{ color: 'var(--accent-gold)' }}>
@@ -220,19 +277,19 @@ export default function Hero() {
         <div className="hero-stats" aria-label="Academic and project highlights">
           <div className="hero-stat">
             <div className="hero-stat-value">
-              8.15<span>/10</span>
+              <span className="stat-cgpa">8.15</span><span>/10</span>
             </div>
             <div className="hero-stat-label">Current CGPA</div>
           </div>
           <div className="hero-stat">
             <div className="hero-stat-value">
-              100K<span>+</span>
+              <span className="stat-records">100K</span><span>+</span>
             </div>
             <div className="hero-stat-label">Records Analyzed</div>
           </div>
           <div className="hero-stat">
             <div className="hero-stat-value">
-              30<span>d</span>
+              <span className="stat-days">30</span><span>d</span>
             </div>
             <div className="hero-stat-label">Python Internship</div>
           </div>

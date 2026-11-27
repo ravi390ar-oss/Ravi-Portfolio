@@ -64,7 +64,7 @@ function App() {
     }
   }, [loading])
 
-  // Intersection observer for reveal animations
+  // Intersection observer for reveal animations + section dividers
   useEffect(() => {
     if (loading) return
     const observer = new IntersectionObserver(
@@ -81,7 +81,26 @@ function App() {
     const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right')
     revealElements.forEach((el) => observer.observe(el))
 
-    return () => observer.disconnect()
+    // Section divider line-draw observer
+    const dividerObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('divider-visible')
+          }
+        })
+      },
+      { threshold: 0.05 }
+    )
+    const dividerSections = document.querySelectorAll(
+      '.about-section, .skills-section, .projects-section, .experience-section, .certifications-section, .github-section, .contact-section'
+    )
+    dividerSections.forEach((el) => dividerObserver.observe(el))
+
+    return () => {
+      observer.disconnect()
+      dividerObserver.disconnect()
+    }
   }, [loading])
 
   return (

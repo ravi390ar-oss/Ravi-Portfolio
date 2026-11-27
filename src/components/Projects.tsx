@@ -1,5 +1,9 @@
-import { useState, useEffect, type MouseEvent } from 'react'
+import { useState, useEffect, useRef, type MouseEvent } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowUpRight, Lock, X, Activity, Users } from 'lucide-react'
+
+gsap.registerPlugin(ScrollTrigger)
 
 interface Project {
   id: string
@@ -59,6 +63,7 @@ const projects: Project[] = [
 
 export default function Projects() {
   const [selected, setSelected] = useState<Project | null>(null)
+  const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -66,6 +71,25 @@ export default function Projects() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  // Subtle parallax on project decorative background element
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
+    const ctx = gsap.context(() => {
+      gsap.to('.projects-bg-deco', {
+        y: 60,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      })
+    }, sectionRef)
+    return () => ctx.revert()
   }, [])
 
   const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
@@ -87,7 +111,8 @@ export default function Projects() {
   }
 
   return (
-    <section id="projects" className="projects-section" aria-label="Projects">
+    <section ref={sectionRef} id="projects" className="projects-section" aria-label="Projects">
+      <div className="projects-bg-deco" aria-hidden="true" />
       <div style={{ maxWidth: '1300px', margin: '0 auto' }}>
         <div className="projects-header reveal">
           <div>

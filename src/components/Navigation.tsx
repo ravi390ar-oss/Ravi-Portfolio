@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import gsap from 'gsap'
 import { Download } from 'lucide-react'
 import { useMagnetic } from '../hooks/useMagnetic'
 
@@ -19,6 +20,21 @@ export default function Navigation({ scrollY }: NavProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('')
   const ctaRef = useMagnetic<HTMLAnchorElement>(0.25)
+  const navRef = useRef<HTMLElement>(null)
+
+  // Nav entrance animation on mount
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.nav-logo, .nav-link, .nav-cta',
+        { y: -18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, stagger: 0.06, ease: 'power3.out', delay: 0.1 }
+      )
+    }, navRef)
+    return () => ctx.revert()
+  }, [])
 
   useEffect(() => {
     const sections = document.querySelectorAll('section[id]')
@@ -53,7 +69,7 @@ export default function Navigation({ scrollY }: NavProps) {
 
   return (
     <>
-      <nav className={`nav-container ${scrollY > 60 ? 'scrolled' : ''}`} role="navigation" aria-label="Main navigation">
+      <nav ref={navRef} className={`nav-container ${scrollY > 60 ? 'scrolled' : ''}`} role="navigation" aria-label="Main navigation">
         <a
           href="#home"
           className="nav-logo"

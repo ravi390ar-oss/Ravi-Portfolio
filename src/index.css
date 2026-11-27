@@ -478,16 +478,20 @@ body {
   letter-spacing: -0.03em;
   color: var(--text-primary);
   margin-bottom: 1.5rem;
-  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0;
+  flex-wrap: nowrap;
 }
 
 .hero-name-line {
-  display: block;
+  display: inline-block;
   overflow: hidden;
 }
 
 .hero-name-inner {
-  display: block;
+  display: inline-block;
   transform: translateY(100%);
   opacity: 0;
 }
@@ -2074,5 +2078,140 @@ body {
 
   .hero-image-accent {
     display: none;
+  }
+}
+
+/* ============================================================
+   P1 — HERO NAME SINGLE-LINE MOBILE SCALING
+   ============================================================ */
+@media (max-width: 768px) {
+  .hero-name {
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 400px) {
+  .hero-name {
+    font-size: clamp(2rem, 11vw, 2.8rem);
+  }
+}
+
+/* ============================================================
+   P1 — NAV ENTRANCE INITIAL STATE
+   (GSAP animates from y:-18,opacity:0 to visible)
+   ============================================================ */
+.nav-logo,
+.nav-link,
+.nav-cta {
+  opacity: 0;
+}
+
+/* ============================================================
+   P1 — SECTION DIVIDER LINE DRAW
+   Each section gets an animated top border on scroll via CSS
+   ============================================================ */
+.about-section::before,
+.skills-section::before,
+.projects-section::before,
+.experience-section::before,
+.certifications-section::before,
+.github-section::before,
+.contact-section::before {
+  content: '';
+  display: block;
+  width: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--accent-gold), transparent);
+  margin-bottom: 0;
+  transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.about-section.divider-visible::before,
+.skills-section.divider-visible::before,
+.projects-section.divider-visible::before,
+.experience-section.divider-visible::before,
+.certifications-section.divider-visible::before,
+.github-section.divider-visible::before,
+.contact-section.divider-visible::before {
+  width: 80%;
+}
+
+/* ============================================================
+   P2 — PROJECTS SECTION BACKGROUND DECO PARALLAX
+   ============================================================ */
+.projects-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.projects-bg-deco {
+  position: absolute;
+  top: -120px;
+  left: -120px;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(232, 201, 122, 0.03) 0%, transparent 65%);
+  pointer-events: none;
+  will-change: transform;
+  z-index: 0;
+}
+
+/* ============================================================
+   P2 — ABOUT IMAGE CLIP-PATH CURTAIN REVEAL
+   GSAP drives clipPath, ensure no overflow clipping on wrapper
+   ============================================================ */
+.about-image-wrapper {
+  clip-path: inset(100% 0 0 0);
+}
+
+/* ============================================================
+   P2 — ABOUT IMAGE SIDE PARALLAX WILL-CHANGE
+   ============================================================ */
+.about-image-side {
+  will-change: transform;
+}
+
+/* ============================================================
+   P1 — FOOTER INITIAL STATE (GSAP reveals)
+   ============================================================ */
+.footer-left,
+.footer-right {
+  opacity: 0;
+}
+
+/* ============================================================
+   PREFERS-REDUCED-MOTION — Override all initial hidden states
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .nav-logo,
+  .nav-link,
+  .nav-cta,
+  .footer-left,
+  .footer-right {
+    opacity: 1 !important;
+  }
+
+  .about-image-wrapper {
+    clip-path: inset(0%) !important;
+  }
+
+  .skill-category,
+  .skill-tag {
+    opacity: 1 !important;
+  }
+
+  .about-section::before,
+  .skills-section::before,
+  .projects-section::before,
+  .experience-section::before,
+  .certifications-section::before,
+  .github-section::before,
+  .contact-section::before {
+    width: 80% !important;
+    transition: none !important;
   }
 }
